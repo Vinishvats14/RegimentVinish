@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { UserRole } from '../types';
@@ -8,7 +9,13 @@ interface ProtectedRouteProps {
 }
 
 function ProtectedRoute({ children, requireAdmin = false }: ProtectedRouteProps) {
-  const { isAuthenticated, user, isLoading } = useAuth();
+  const { isAuthenticated, user, isLoading, checkSession } = useAuth();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      checkSession();
+    }
+  }, [isAuthenticated, checkSession]);
 
   if (isLoading) {
     return (

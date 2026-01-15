@@ -1,5 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { login } from '../api/auth.api';
 import { useAuth } from '../contexts/AuthContext';
 import { useState } from 'react';
@@ -29,6 +30,7 @@ function Login() {
       
       // Store auth data
       setAuth(response.data.token, response.data.user);
+      toast.success(`Welcome back, ${response.data.user.name}`);
       
       // Redirect based on role
       if (response.data.user.role === 'ADMIN') {
@@ -37,7 +39,9 @@ function Login() {
         navigate('/todos');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      const msg = err instanceof Error ? err.message : 'Login failed';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }

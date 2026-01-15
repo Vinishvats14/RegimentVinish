@@ -1,4 +1,5 @@
 import express, { Express } from 'express';
+import cors from 'cors';
 import authRoutes from './modules/auth/auth.routes';
 import usersRoutes from './modules/users/users.routes';
 import todosRoutes from './modules/todos/todos.routes';
@@ -9,6 +10,9 @@ import todosRoutes from './modules/todos/todos.routes';
  */
 export function createApp(): Express {
   const app = express();
+
+  // Enable CORS
+  app.use(cors());
 
   // JSON middleware for parsing request bodies
   app.use(express.json());

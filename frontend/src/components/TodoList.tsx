@@ -4,77 +4,96 @@ interface TodoListProps {
   todos: Todo[];
   onToggleComplete: (todo: Todo) => void;
   onEdit: (todo: Todo) => void;
-  onDelete: (todoId: string) => void;
+  onDelete: (todo: Todo) => void;
   isLoading?: boolean;
 }
 
 function TodoList({ todos, onToggleComplete, onEdit, onDelete, isLoading = false }: TodoListProps) {
   if (isLoading) {
     return (
-      <div className="text-center py-8">
-        <div className="text-gray-600">Loading todos...</div>
+      <div className="flex justify-center items-center py-20">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
   }
 
   if (todos.length === 0) {
     return (
-      <div className="text-center py-8">
-        <div className="text-gray-600">No todos found. Create your first todo!</div>
+      <div className="text-center py-20 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+        <svg
+          className="mx-auto h-12 w-12 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+          />
+        </svg>
+        <h3 className="mt-2 text-sm font-medium text-gray-900">No todos</h3>
+        <p className="mt-1 text-sm text-gray-500">Get started by creating a new todo.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      {todos.map((todo) => (
-        <div
-          key={todo.id}
-          className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow"
-        >
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
+    <div className="overflow-x-auto">
+      <table className="min-w-full divide-y divide-gray-200">
+        <thead className="bg-gray-50">
+          <tr>
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-10">Done</th>
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Description</th>
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Created</th>
+            <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody className="bg-white divide-y divide-gray-200">
+          {todos.map((todo) => (
+            <tr key={todo.id} className="hover:bg-gray-50 transition-colors">
+              <td className="px-6 py-4 whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={todo.completed}
                   onChange={() => onToggleComplete(todo)}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer"
                 />
-                <h3
-                  className={`text-lg font-medium ${
-                    todo.completed
-                      ? 'line-through text-gray-500'
-                      : 'text-gray-900'
-                  }`}
-                >
+              </td>
+              <td className="px-6 py-4">
+                <div className={`text-sm font-medium ${todo.completed ? 'line-through text-gray-400' : 'text-gray-900'}`}>
                   {todo.title}
-                </h3>
-              </div>
-              {todo.description && (
-                <p className="mt-2 text-sm text-gray-600">{todo.description}</p>
-              )}
-              <p className="mt-2 text-xs text-gray-400">
-                Created: {new Date(todo.createdAt).toLocaleDateString()}
-              </p>
-            </div>
-            <div className="flex gap-2 ml-4">
-              <button
-                onClick={() => onEdit(todo)}
-                className="text-blue-600 hover:text-blue-800 text-sm font-medium"
-              >
-                Edit
-              </button>
-              <button
-                onClick={() => onDelete(todo.id)}
-                className="text-red-600 hover:text-red-800 text-sm font-medium"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      ))}
+                </div>
+              </td>
+              <td className="px-6 py-4 hidden sm:table-cell">
+                <div className="text-sm text-gray-500 max-w-xs truncate">
+                  {todo.description || <span className="italic text-gray-300">No description</span>}
+                </div>
+              </td>
+              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden md:table-cell">
+                {new Date(todo.createdAt).toLocaleDateString()}
+              </td>
+              <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <button
+                  onClick={() => onEdit(todo)}
+                  className="text-blue-600 hover:text-blue-900 mr-4"
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => onDelete(todo)}
+                  className="text-red-600 hover:text-red-900"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

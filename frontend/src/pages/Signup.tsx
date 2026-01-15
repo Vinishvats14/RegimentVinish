@@ -1,5 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { signup } from '../api/auth.api';
 import { useAuth } from '../contexts/AuthContext';
 import { useState } from 'react';
@@ -38,11 +39,14 @@ function Signup() {
       
       // Store auth data
       setAuth(response.data.token, response.data.user);
+      toast.success('Account created successfully');
       
       // Redirect to todos
       navigate('/todos');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Signup failed');
+      const msg = err instanceof Error ? err.message : 'Signup failed';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }

@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { User as ApiUser } from '../api/auth.api';
+import toast from 'react-hot-toast';
+import { ApiUser } from '../api/auth.api';
+import { getProfile } from '../api/user.api';
 import { User } from '../types';
 
 interface AuthContextType {
@@ -9,6 +11,9 @@ interface AuthContextType {
   isLoading: boolean;
   login: (token: string, user: ApiUser) => void;
   logout: () => void;
+  updateUser: (user: Partial<User>) => void;
+  checkSession: () => Promise<void>;
+  handleAuthError: (error: any) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -60,6 +65,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(USER_KEY);
   };
 
+  const updateUser = (updatedFields: Partial<User>) => {
+    if (user) {
+      const newUser = { ...user, ...updatedFields };
+      setUser(newUser);
+      localStorage.setItem(USER_KEY, JSON.stringify(newUser));
+    }
+  };
+
+  const handleAuthError = (error: any) => {
+    if (error instanceof Error && (error.message.includes('401') || error.message.includes('Token') || error.message.includes('Account has been deleted'))) {
+      if (error.message.includes('Account has been deleted')) {
+        toast.error('Your account has been deactivated. Logging out...', { duration: 4000 });
+      }
+      logout();
+    }
+  };
+
+  const checkSession = async () => {
+    if (!token) return;
+    try {
+      await getProfile(token);
+    } catch (error) {
+      handleAuthError(error);
+    }
+  };
+
   const value: AuthContextType = {
     user,
     token,
@@ -67,6 +98,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading,
     login,
     logout,
+    updateUser,
+    checkSession,
+    handleAuthError,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
